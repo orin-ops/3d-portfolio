@@ -1,0 +1,17 @@
+{
+  "name": "threejs-portfolio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "check": "node --disable-warning=ExperimentalWarning scripts/check-demos.mjs",
+    "add-demo": "node scripts/add-demo.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}
