@@ -15,6 +15,16 @@ export interface Demo {
 
 export const demos: Demo[] = [
   {
+    slug: 'ai4s-workstation',
+    title: 'AutoLab AI4S 高通量自动化合成工作站',
+    description:
+      '面向 AI for Science 的自动化实验室数字孪生：龙门机械臂在 10 个工位间完成固液投料、移液、振荡混匀、光反应/热反应和在线分析，由贝叶斯优化驱动“设计—合成—测试—学习”闭环，实时展示优化收敛曲线与产率热图。',
+    tags: ['AI4S', '自动化实验室', '数字孪生'],
+    date: '2026-12-08',
+    cover: 'covers/ai4s-workstation.jpg',
+    controls: '左键拖拽旋转，滚轮缩放，右键平移；点击设备或左侧列表查看详情',
+  },
+  {
     slug: 'crystal-knot',
     title: '流光扭结',
     description:

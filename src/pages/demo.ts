@@ -2,6 +2,7 @@ import { demoEntryUrl, detailUrl, findDemo, sortedDemos, type Demo } from '../li
 import { coverHtml } from '../lib/cover';
 import { esc } from '../lib/html';
 import { mountLayout } from '../lib/layout';
+import { prefetchDemo } from '../lib/prefetch';
 
 const demo = findDemo(new URLSearchParams(location.search).get('id'));
 
@@ -46,6 +47,10 @@ function renderDemo(demo: Demo) {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
           加载 3D 场景
         </button>
+        <div class="loading" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="loading-text">正在加载 3D 场景…</span>
+        </div>
       </div>
     </div>
 
@@ -72,14 +77,37 @@ function renderDemo(demo: Demo) {
   const stage = main.querySelector<HTMLElement>('#stage')!;
   const fullscreenButton = main.querySelector<HTMLButtonElement>('#fullscreen-button')!;
 
+  prefetchDemo(demo);
+
   function loadScene() {
     if (stage.querySelector('iframe')) return;
+    const poster = stage.querySelector<HTMLElement>('.stage-poster')!;
+    const slowHint = window.setTimeout(() => {
+      poster.querySelector('.loading-text')!.textContent = '网络较慢，仍在加载，请稍候…';
+    }, 6000);
+
     const frame = document.createElement('iframe');
     frame.src = entry;
     frame.title = demo.title;
     frame.allow = 'fullscreen; xr-spatial-tracking; autoplay; gyroscope; accelerometer';
     frame.setAttribute('allowfullscreen', '');
-    stage.replaceChildren(frame);
+    frame.addEventListener(
+      'load',
+      () => {
+        window.clearTimeout(slowHint);
+        // 等作品画出第一帧再揭开封面，避免闪一下黑屏
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            stage.classList.replace('is-loading', 'is-ready');
+            poster.addEventListener('transitionend', () => poster.remove(), { once: true });
+          }),
+        );
+      },
+      { once: true },
+    );
+
+    stage.classList.add('is-loading');
+    stage.prepend(frame);
     frame.focus();
   }
 

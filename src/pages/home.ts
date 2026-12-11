@@ -1,8 +1,9 @@
 import { site } from '../data/site';
-import { allTags, detailUrl, sortedDemos, type Demo } from '../lib/catalog';
+import { allTags, detailUrl, findDemo, sortedDemos, type Demo } from '../lib/catalog';
 import { coverHtml } from '../lib/cover';
 import { esc } from '../lib/html';
 import { mountLayout } from '../lib/layout';
+import { prefetchDemo } from '../lib/prefetch';
 
 const ALL = '';
 
@@ -21,7 +22,7 @@ const gridEl = main.querySelector<HTMLElement>('.grid')!;
 
 function cardHtml(demo: Demo): string {
   return `
-    <a class="card" href="${detailUrl(demo)}">
+    <a class="card" href="${detailUrl(demo)}" data-slug="${esc(demo.slug)}">
       <div class="card-media">${coverHtml(demo)}</div>
       <div class="card-body">
         <h2>${esc(demo.title)}</h2>
@@ -64,6 +65,11 @@ filterEl.addEventListener('click', (event) => {
   else url.searchParams.set('tag', tag);
   history.replaceState(null, '', url);
   render();
+});
+
+gridEl.addEventListener('pointerover', (event) => {
+  const demo = findDemo((event.target as HTMLElement).closest<HTMLElement>('.card')?.dataset.slug ?? null);
+  if (demo) prefetchDemo(demo);
 });
 
 render();
